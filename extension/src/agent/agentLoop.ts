@@ -15,6 +15,8 @@ export interface AgentHost {
   requestApproval(kind: "write_file" | "run_command", title: string, detail: string): Promise<{ approved: boolean; always: boolean }>;
   getPermissionMode(): PermissionMode;
   setPermissionMode(mode: PermissionMode): void;
+  /** Lets the host offer an "Undo" affordance for a file write. previousContent is undefined if the file was newly created. */
+  notifyFileWritten(path: string, previousContent: string | undefined): void;
 }
 
 const MAX_ITERATIONS = 12;
@@ -99,13 +101,14 @@ export class AgentSession {
 
   private async runLoop(): Promise<void> {
     let iterations = 0;
+    const contextNote = workspaceStatusNote() + activeFileNote() + (await workspaceOverviewNote());
     while (iterations++ < MAX_ITERATIONS) {
       this.host.postStatus("Thinking…");
       let raw: string;
       try {
         const token = this.auth.requireToken();
         const messages: ChatTurn[] = [
-          { role: "system", content: ACTION_PROTOCOL_SYSTEM_PROMPT + workspaceStatusNote() },
+          { role: "system", content: ACTION_PROTOCOL_SYSTEM_PROMPT + contextNote },
           ...this.history,
         ];
         const response = await api.agentChat(token, messages);
@@ -156,6 +159,13 @@ export class AgentSession {
 
     if (action.kind === "write_file") {
       const existing = await readWorkspaceFile(action.path);
+      if (looksLikeAccidentalWipe(existing, action.content)) {
+        return (
+          `[Write blocked] ${action.path} was NOT touched. It currently has ${existing!.length} characters, but the ` +
+          `replacement content (${action.content.length} chars) looks like a placeholder instead of real file content. ` +
+          `Re-send the write_file action with the COMPLETE real content, or ask the user for what's missing instead of guessing.`
+        );
+      }
       const decision = await this.approve(
         "write_file",
         existing ? `Overwrite ${action.path}` : `Create ${action.path}`,
@@ -165,6 +175,7 @@ export class AgentSession {
       this.host.postStatus(`${existing ? "Editing" : "Creating"} ${action.path}…`);
       try {
         await writeWorkspaceFile(action.path, action.content);
+        this.host.notifyFileWritten(action.path, existing);
         return `[File written] ${action.path} (${action.content.split("\n").length} lines).`;
       } catch (error) {
         return `[Write failed] ${action.path}: ${(error as Error).message}`;
@@ -214,4 +225,49 @@ function looksLikeCodingRequest(text: string): boolean {
 function workspaceStatusNote(): string {
   if (vscode.workspace.workspaceFolders?.length) return "";
   return "\n\nNote: no folder/workspace is currently open in VS Code, so write_file and run_command are unavailable right now. If the request needs them, tell the user to open a folder first instead of emitting those actions.";
+}
+
+function activeFileNote(): string {
+  const editor = vscode.window.activeTextEditor;
+  if (!editor || !vscode.workspace.workspaceFolders?.length) return "";
+  const relative = vscode.workspace.asRelativePath(editor.document.uri, false);
+  return `\n\nThe file currently open in the editor is "${relative}". If the user's request doesn't name a specific file or folder, assume they mean this one (or the workspace root) instead of asking which one.`;
+}
+
+async function workspaceOverviewNote(): Promise<string> {
+  const folder = vscode.workspace.workspaceFolders?.[0];
+  if (!folder) return "";
+  try {
+    const entries = await vscode.workspace.fs.readDirectory(folder.uri);
+    const names = entries
+      .filter(([name]) => !name.startsWith("."))
+      .slice(0, 40)
+      .map(([name, type]) => (type === vscode.FileType.Directory ? `${name}/` : name));
+    if (!names.length) return "";
+    return `\n\nTop-level contents of the open workspace ("${folder.name}"): ${names.join(", ")}. Use this to infer paths instead of asking which directory to use.`;
+  } catch {
+    return "";
+  }
+}
+
+const PLACEHOLDER_PATTERNS = [
+  /paste (your|the) (code|project|file|content)/i,
+  /insert (your|the) (code|content) here/i,
+  /add (your|the) (code|content) here/i,
+  /\btodo:?\s*(paste|fill|add)\b/i,
+  /\[(your code|content) (goes )?here\]/i,
+];
+
+/**
+ * Guards against the model overwriting a real, existing file with a lazy
+ * placeholder (e.g. "please paste the project here") instead of asking for
+ * missing context — this was silently destroying users' work.
+ */
+function looksLikeAccidentalWipe(existing: string | undefined, next: string): boolean {
+  if (existing === undefined) return false; // creating a new file is always safe
+  const trimmedExisting = existing.trim();
+  const trimmedNext = next.trim();
+  if (trimmedExisting.length < 40) return false; // nothing substantial to lose
+  if (PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(trimmedNext))) return true;
+  return trimmedNext.length < 20 && trimmedNext.length < trimmedExisting.length * 0.1;
 }

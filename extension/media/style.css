@@ -4,7 +4,8 @@
   --accent-soft: rgb(99 102 241 / 0.16);
   --accent-soft-border: rgb(99 102 241 / 0.4);
   --line: var(--vscode-panel-border, #2b2b2b);
-  --radius: 8px;
+  --radius: 10px;
+  --radius-sm: 7px;
 }
 
 * {
@@ -13,7 +14,7 @@
 
 body {
   margin: 0;
-  padding: 10px;
+  padding: 12px;
   font-family: var(--vscode-font-family);
   color: var(--vscode-foreground);
   background: var(--vscode-sideBar-background, transparent);
@@ -31,8 +32,49 @@ body {
   font-size: 12px;
 }
 
+h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
 h2 {
   margin: 4px 0 2px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.brand-mark {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  box-shadow: 0 2px 8px rgb(99 102 241 / 0.35);
+}
+
+.brand-compact {
+  margin-bottom: 0;
+  gap: 8px;
+}
+
+.brand-compact .brand-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 12px;
+  box-shadow: none;
 }
 
 label {
@@ -49,9 +91,10 @@ textarea {
   background: var(--vscode-input-background);
   color: var(--vscode-input-foreground);
   border: 1px solid var(--vscode-input-border, var(--line));
-  border-radius: var(--radius);
-  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
   outline: none;
+  transition: border-color 0.12s ease;
 }
 
 input:focus,
@@ -62,16 +105,32 @@ textarea:focus {
 button {
   font: inherit;
   border: 0;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: #ffffff;
+  border-radius: var(--radius-sm);
+  background: var(--vscode-button-background, var(--accent));
+  color: var(--vscode-button-foreground, #ffffff);
   font-weight: 600;
   cursor: pointer;
   padding: 6px 12px;
   min-height: 30px;
+  transition: background-color 0.12s ease, opacity 0.12s ease;
 }
 
-button:hover {
+button:hover:not(:disabled) {
+  background: var(--vscode-button-hoverBackground, var(--accent-hover));
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.primary-button {
+  width: 100%;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+button.primary-button:hover:not(:disabled) {
   background: var(--accent-hover);
 }
 
@@ -81,13 +140,22 @@ button.ghost {
   border: 1px solid var(--line);
   font-weight: 500;
   font-size: 12px;
-  padding: 4px 8px;
+  padding: 4px 9px;
   min-height: 24px;
+}
+
+button.ghost:hover:not(:disabled) {
+  background: var(--vscode-toolbar-hoverBackground, rgb(128 128 128 / 0.15));
 }
 
 button.ghost.active {
   border-color: var(--accent-soft-border);
   background: var(--accent-soft);
+  color: var(--vscode-foreground);
+}
+
+.btn-icon {
+  margin-right: 4px;
 }
 
 #login-view {
@@ -99,7 +167,7 @@ button.ghost.active {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 10px 0;
+  margin: 12px 0;
   color: var(--vscode-descriptionForeground);
   font-size: 11px;
   text-transform: uppercase;
@@ -120,11 +188,11 @@ button.ghost.active {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 30px;
+  min-height: 32px;
 }
 
 details {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 summary {
@@ -143,10 +211,15 @@ summary {
 #chat-header {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-bottom: 8px;
+  gap: 8px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.chat-header-top {
+  display: flex;
+  align-items: center;
 }
 
 #account-label {
@@ -173,8 +246,28 @@ summary {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   padding-bottom: 8px;
+}
+
+#empty-state {
+  margin: auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 12px;
+  max-width: 240px;
+}
+
+#empty-state .brand-mark {
+  opacity: 0.85;
+}
+
+#empty-state p {
+  margin: 0;
+  line-height: 1.5;
 }
 
 #history-panel {
@@ -204,16 +297,18 @@ summary {
 .history-row {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   align-items: flex-start;
   text-align: left;
   background: var(--vscode-editor-background);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 8px 10px;
+  padding: 9px 11px;
   cursor: pointer;
   font: inherit;
   color: var(--vscode-foreground);
+  font-weight: 400;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
 }
 
 .history-row:hover {
@@ -235,8 +330,32 @@ summary {
 }
 
 .message {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.message.user {
+  flex-direction: row-reverse;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-border);
+}
+
+.message-body {
   display: grid;
   gap: 4px;
+  max-width: 82%;
 }
 
 .message .speaker {
@@ -251,30 +370,29 @@ summary {
   text-align: right;
 }
 
-.message.user .bubble {
-  margin-left: auto;
-  background: var(--accent-soft);
-  border-color: var(--accent-soft-border);
-}
-
 .bubble {
   white-space: pre-wrap;
   word-break: break-word;
-  max-width: 92%;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 8px 10px;
+  padding: 8px 11px;
   background: var(--vscode-editor-background);
-  line-height: 1.45;
+  line-height: 1.5;
+}
+
+.message.user .bubble {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft-border);
 }
 
 .card {
   border: 1px solid var(--accent-soft-border);
   border-radius: var(--radius);
   background: var(--accent-soft);
-  padding: 10px;
+  padding: 11px;
   display: grid;
   gap: 8px;
+  margin-left: 32px;
 }
 
 .card-title {
@@ -287,7 +405,7 @@ summary {
   max-height: 160px;
   overflow: auto;
   background: var(--vscode-textCodeBlock-background, rgba(0, 0, 0, 0.25));
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 8px;
   font-family: var(--vscode-editor-font-family, monospace);
   font-size: 12px;
@@ -302,18 +420,26 @@ summary {
 
 .option-button {
   background: var(--vscode-button-secondaryBackground, transparent);
-  color: var(--vscode-foreground);
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
   border: 1px solid var(--line);
   font-weight: 500;
   font-size: 12px;
   padding: 5px 10px;
-  min-height: 26px;
+  min-height: 27px;
+}
+
+.option-button:hover:not(:disabled) {
+  background: var(--vscode-button-secondaryHoverBackground, rgb(128 128 128 / 0.15));
 }
 
 .option-button.primary {
   background: var(--accent);
   color: #ffffff;
   border: 0;
+}
+
+.option-button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
 }
 
 .card-freetext-hint {
@@ -332,8 +458,8 @@ summary {
 #busy-indicator {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 0;
+  gap: 7px;
+  padding: 6px 2px;
   font-size: 12px;
   color: var(--vscode-descriptionForeground);
 }
@@ -355,12 +481,28 @@ summary {
 
 #composer {
   display: flex;
+  align-items: flex-end;
   gap: 6px;
   border-top: 1px solid var(--line);
-  padding-top: 8px;
+  padding-top: 10px;
 }
 
 #composer-input {
   flex: 1;
   resize: vertical;
+  min-height: 34px;
+  max-height: 160px;
+  border-radius: var(--radius);
+}
+
+#send-button {
+  flex-shrink: 0;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

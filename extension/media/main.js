@@ -16,6 +16,7 @@
   const historyList = document.getElementById("history-list");
   const historyClose = document.getElementById("history-close");
   const messages = document.getElementById("messages");
+  const emptyState = document.getElementById("empty-state");
   const composer = document.getElementById("composer");
   const composerInput = document.getElementById("composer-input");
   const sendButton = document.getElementById("send-button");
@@ -30,18 +31,29 @@
     sendButton.disabled = busy;
   }
 
+  function updateEmptyState() {
+    emptyState.classList.toggle("hidden", messages.children.length > 1);
+  }
+
   function addBubble(role, text) {
     const bubble = document.createElement("div");
     bubble.className = `message ${role}`;
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = role === "user" ? "🧑" : "⌁";
+    const body = document.createElement("div");
+    body.className = "message-body";
     const speaker = document.createElement("div");
     speaker.className = "speaker";
     speaker.textContent = role === "user" ? "You" : "LowCode";
-    const body = document.createElement("div");
-    body.className = "bubble";
-    body.textContent = text;
-    bubble.append(speaker, body);
+    const bubbleText = document.createElement("div");
+    bubbleText.className = "bubble";
+    bubbleText.textContent = text;
+    body.append(speaker, bubbleText);
+    bubble.append(avatar, body);
     messages.append(bubble);
     messages.scrollTop = messages.scrollHeight;
+    updateEmptyState();
   }
 
   function addQuestionCard(id, question, options, allowFreeText) {
@@ -95,6 +107,7 @@
 
     messages.append(card);
     messages.scrollTop = messages.scrollHeight;
+    updateEmptyState();
   }
 
   function addApprovalCard(id, kind, title, detail) {
@@ -132,6 +145,7 @@
     card.append(label, pre, row);
     messages.append(card);
     messages.scrollTop = messages.scrollHeight;
+    updateEmptyState();
   }
 
   function updateModeToggle() {
@@ -167,6 +181,30 @@
     }
   }
 
+  const pendingUndoButtons = new Map();
+
+  function addFileEditCard(id, path) {
+    const card = document.createElement("div");
+    card.id = `edit-${id}`;
+    card.className = "card file-edit-card";
+    const label = document.createElement("div");
+    label.className = "card-title";
+    label.textContent = `📝 Edited ${path}`;
+    const undoButton = document.createElement("button");
+    undoButton.className = "option-button";
+    undoButton.textContent = "Undo";
+    undoButton.addEventListener("click", () => {
+      undoButton.disabled = true;
+      undoButton.textContent = "Undoing…";
+      pendingUndoButtons.set(path, undoButton);
+      vscode.postMessage({ type: "undoEdit", path });
+    });
+    card.append(label, undoButton);
+    messages.append(card);
+    messages.scrollTop = messages.scrollHeight;
+    updateEmptyState();
+  }
+
   window.addEventListener("message", (event) => {
     const message = event.data;
     switch (message.type) {
@@ -197,12 +235,26 @@
         return;
       case "clear":
         messages.innerHTML = "";
+        messages.append(emptyState);
+        updateEmptyState();
         historyPanel.classList.add("hidden");
         messages.classList.remove("hidden");
         return;
       case "chatList":
         renderHistoryList(message.chats);
         return;
+      case "fileEdited":
+        addFileEditCard(message.id, message.path);
+        return;
+      case "undoResult": {
+        const button = pendingUndoButtons.get(message.path);
+        if (button) {
+          button.textContent = message.ok ? "Undone" : "Undo failed";
+          pendingUndoButtons.delete(message.path);
+        }
+        addBubble("assistant", message.message);
+        return;
+      }
     }
   });
 

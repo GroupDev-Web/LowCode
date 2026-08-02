@@ -2,8 +2,8 @@
   "name": "lowcode-foss-coding-agent",
   "displayName": "LowCode | FOSS Coding Agent",
   "description": "An agentic coding assistant that detects the language you want, looks up its official docs, and codes against them — with an inline chat GUI and file/terminal actions.",
-  "version": "0.1.0",
-  "publisher": "lowframe",
+  "version": "2.0.0-beta",
+  "publisher": "GroupDev-Web",
   "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"

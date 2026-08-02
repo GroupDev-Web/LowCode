@@ -281,7 +281,7 @@ async function verifyEmail(url, env) {
   return redirectToSite(env, "verified=1");
 }
 
-const VSCODE_AUTH_CALLBACK = "vscode://lowframe.lowcode-foss-coding-agent/auth-callback";
+const VSCODE_AUTH_CALLBACK = "vscode://GroupDev-Web.lowcode-foss-coding-agent/auth-callback";
 
 function githubLogin(url, env) {
   const client = url.searchParams.get("client") === "vscode" ? "vscode" : "site";
@@ -470,18 +470,41 @@ async function aiChat(request, env) {
     }))).slice(0, direct ? 12000 : 7000)}`,
   ].join("\n");
 
-  const result = await env.AI.run(chatModel(env), {
-    messages: [
-      { role: "system", content: "You are a concise, practical, helpful assistant. You answer directly from your own knowledge when the provided material is thin. You do not refuse or hedge on ordinary requests. Return only the final answer." },
-      { role: "user", content: prompt },
-    ],
-    max_tokens: direct ? 900 : 520,
-    temperature: direct ? 0.35 : 0.25,
-  });
-  const answer = result?.response || result?.answer || result?.text;
-  if (!answer) return json({ error: "Workers AI did not return an answer.", detail: result }, 502);
+  const answer = await runChatModel(env, chatModel(env), [
+    { role: "system", content: "You are a concise, practical, helpful assistant. You answer directly from your own knowledge when the provided material is thin. You do not refuse or hedge on ordinary requests. Return only the final answer." },
+    { role: "user", content: prompt },
+  ], direct ? 900 : 520, direct ? 0.35 : 0.25);
 
-  return json({ answer: String(answer).trim() });
+  return json({ answer });
+}
+
+/**
+ * Runs a chat completion on the primary Workers AI account, and — if that
+ * account's AI usage is exhausted (or otherwise fails) and a backup worker is
+ * configured — retries against the backup account instead. This keeps chat
+ * working even after the primary account's daily Workers AI credits run out.
+ */
+async function runChatModel(env, model, messages, maxTokens, temperature) {
+  try {
+    const result = await env.AI.run(model, { messages, max_tokens: maxTokens, temperature });
+    const answer = result?.response || result?.answer || result?.text;
+    if (!answer) throw new Error("Workers AI did not return an answer.");
+    return String(answer).trim();
+  } catch (primaryError) {
+    if (!env.BACKUP_CHAT_URL || !env.BACKUP_SHARED_SECRET) throw primaryError;
+    try {
+      const response = await fetch(env.BACKUP_CHAT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Backup-Secret": env.BACKUP_SHARED_SECRET },
+        body: JSON.stringify({ messages, max_tokens: maxTokens, temperature }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.answer) throw new Error(data.error || `Backup worker failed (${response.status})`);
+      return String(data.answer).trim();
+    } catch {
+      throw primaryError;
+    }
+  }
 }
 
 function chatModel(env) {
@@ -509,13 +532,7 @@ async function agentChat(request, env) {
 
   if (!messages.length) return json({ error: "At least one message is required." }, 400);
 
-  const result = await env.AI.run(agentModel(env), {
-    messages,
-    max_tokens: 1600,
-    temperature: 0.2,
-  });
-  const answer = result?.response || result?.answer || result?.text;
-  if (!answer) return json({ error: "Workers AI did not return an answer.", detail: result }, 502);
+  const answer = await runChatModel(env, agentModel(env), messages, 1600, 0.2);
 
   return json({ answer: String(answer).trim() });
 }

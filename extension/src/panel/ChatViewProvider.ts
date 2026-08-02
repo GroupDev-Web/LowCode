@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { AgentSession, type AgentHost } from "../agent/agentLoop";
+import { deleteWorkspaceFile, writeWorkspaceFile } from "../agent/tools";
 import { LowFrameApiError, getChat, githubLoginUrl, listChats } from "../api/lowframeClient";
 import type { AuthManager } from "../auth/authManager";
 import type { HostToWebviewMessage, PermissionMode, WebviewToHostMessage } from "../types";
@@ -14,6 +15,12 @@ interface PendingApproval {
   resolve: (value: { approved: boolean; always: boolean }) => void;
 }
 
+interface FileBackup {
+  /** Whether the file existed before this write (false means "undo" should delete it). */
+  existed: boolean;
+  content: string;
+}
+
 export class ChatViewProvider implements vscode.WebviewViewProvider, AgentHost {
   static readonly viewId = "lowcode.chatView";
 
@@ -21,6 +28,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, AgentHost {
   private session: AgentSession;
   private readonly pendingQuestions = new Map<string, PendingQuestion>();
   private readonly pendingApprovals = new Map<string, PendingApproval>();
+  private readonly fileBackups = new Map<string, FileBackup>();
   private nextId = 1;
 
   constructor(
@@ -120,6 +128,11 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, AgentHost {
   setPermissionMode(mode: PermissionMode): void {
     void this.context.globalState.update(PERMISSION_MODE_KEY, mode);
     this.sendState();
+  }
+
+  notifyFileWritten(path: string, previousContent: string | undefined): void {
+    this.fileBackups.set(path, { existed: previousContent !== undefined, content: previousContent ?? "" });
+    this.post({ type: "fileEdited", id: this.id(), path });
   }
 
   // --- internal ---
@@ -234,6 +247,25 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, AgentHost {
           this.postAssistantText(`Couldn't open that conversation: ${describeAuthError(error)}`);
         }
         return;
+      case "undoEdit": {
+        const backup = this.fileBackups.get(message.path);
+        if (!backup) {
+          this.post({ type: "undoResult", path: message.path, ok: false, message: "Nothing to undo." });
+          return;
+        }
+        try {
+          if (backup.existed) {
+            await writeWorkspaceFile(message.path, backup.content);
+          } else {
+            await deleteWorkspaceFile(message.path);
+          }
+          this.fileBackups.delete(message.path);
+          this.post({ type: "undoResult", path: message.path, ok: true, message: `Undid the edit to ${message.path}.` });
+        } catch (error) {
+          this.post({ type: "undoResult", path: message.path, ok: false, message: describeAuthError(error) });
+        }
+        return;
+      }
     }
   }
 
@@ -255,15 +287,22 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, AgentHost {
   </head>
   <body>
     <section id="login-view" class="view">
-      <h2>Log in to LowCode</h2>
-      <p class="muted">Your LowFrame account is required to use the agent.</p>
+      <div class="brand">
+        <span class="brand-mark">⌁</span>
+        <div>
+          <h1>LowCode</h1>
+          <p class="muted">Your LowFrame account is required to use the agent.</p>
+        </div>
+      </div>
       <form id="login-form">
         <label>Email<input id="login-email" type="email" required autocomplete="email" /></label>
         <label>Password<input id="login-password" type="password" required autocomplete="current-password" /></label>
-        <button type="submit">Log in</button>
+        <button type="submit" class="primary-button">Log in</button>
       </form>
       <div class="auth-divider"><span>or</span></div>
-      <button id="github-login" type="button" class="ghost auth-github">Continue with GitHub</button>
+      <button id="github-login" type="button" class="ghost auth-github">
+        <span class="btn-icon">⌥</span>Continue with GitHub
+      </button>
       <p id="auth-message" class="muted"></p>
       <details>
         <summary>Create an account instead</summary>
@@ -271,18 +310,23 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, AgentHost {
           <label>Username<input id="signup-username" type="text" required autocomplete="username" /></label>
           <label>Email<input id="signup-email" type="email" required autocomplete="email" /></label>
           <label>Password<input id="signup-password" type="password" required minlength="8" autocomplete="new-password" /></label>
-          <button type="submit">Sign up</button>
+          <button type="submit" class="primary-button">Sign up</button>
         </form>
       </details>
     </section>
 
     <section id="chat-view" class="view hidden">
       <header id="chat-header">
-        <span id="account-label" class="muted"></span>
+        <div class="chat-header-top">
+          <div class="brand brand-compact">
+            <span class="brand-mark">⌁</span>
+            <span id="account-label" class="muted"></span>
+          </div>
+        </div>
         <div class="toolbar">
           <button id="mode-toggle" class="ghost" title="Toggle whether LowCode asks before editing files or running commands"></button>
-          <button id="history-button" class="ghost" title="Saved conversations">History</button>
-          <button id="new-session" class="ghost" title="Start a new session">New</button>
+          <button id="history-button" class="ghost" title="Saved conversations"><span class="btn-icon">🕘</span>History</button>
+          <button id="new-session" class="ghost" title="Start a new session"><span class="btn-icon">✚</span>New</button>
           <button id="logout-button" class="ghost" title="Log out">Logout</button>
         </div>
       </header>
@@ -293,11 +337,16 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, AgentHost {
         </div>
         <div id="history-list"></div>
       </div>
-      <div id="messages"></div>
+      <div id="messages">
+        <div id="empty-state" class="muted">
+          <span class="brand-mark">⌁</span>
+          <p>Ask LowCode to build, explain, or fix something in this workspace.</p>
+        </div>
+      </div>
       <div id="busy-indicator" class="hidden"><span class="spinner"></span><span id="busy-label"></span></div>
       <form id="composer">
-        <textarea id="composer-input" rows="2" placeholder="Ask LowCode to build something…"></textarea>
-        <button id="send-button" type="submit">Send</button>
+        <textarea id="composer-input" rows="1" placeholder="Ask LowCode to build something…"></textarea>
+        <button id="send-button" type="submit" title="Send">➤</button>
       </form>
     </section>
 

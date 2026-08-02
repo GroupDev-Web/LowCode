@@ -39,6 +39,8 @@ export type HostToWebviewMessage =
   | { type: "approval"; id: string; kind: "write_file" | "run_command"; title: string; detail: string }
   | { type: "busy"; busy: boolean; label?: string }
   | { type: "chatList"; chats: SavedChat[] }
+  | { type: "fileEdited"; id: string; path: string }
+  | { type: "undoResult"; path: string; ok: boolean; message: string }
   | { type: "clear" };
 
 /** Messages sent from the webview to the extension host. */
@@ -54,4 +56,5 @@ export type WebviewToHostMessage =
   | { type: "togglePermissionMode" }
   | { type: "newSession" }
   | { type: "listChats" }
-  | { type: "openChat"; id: string };
+  | { type: "openChat"; id: string }
+  | { type: "undoEdit"; path: string };

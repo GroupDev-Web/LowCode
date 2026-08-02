@@ -37,6 +37,11 @@ export async function writeWorkspaceFile(relativePath: string, content: string):
   await vscode.window.showTextDocument(doc, { preview: false, preserveFocus: true });
 }
 
+export async function deleteWorkspaceFile(relativePath: string): Promise<void> {
+  const uri = resolveWorkspacePath(relativePath);
+  await vscode.workspace.fs.delete(uri, { useTrash: true });
+}
+
 export interface CommandResult {
   exitCode: number | null;
   stdout: string;

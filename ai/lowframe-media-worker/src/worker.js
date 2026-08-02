@@ -37,6 +37,10 @@ export default {
         return withCors(await agreeToVisionLicense(env));
       }
 
+      if (request.method === "POST" && url.pathname === "/chat") {
+        return withCors(await backupChat(request, env));
+      }
+
       if (request.method === "GET" && url.pathname.startsWith("/file/")) {
         return withCors(await serveImage(url.pathname.slice("/file/".length), env));
       }
@@ -152,6 +156,31 @@ async function agreeToVisionLicense(env) {
     message: "Vision model license agreement submitted for this Cloudflare account.",
     result,
   });
+}
+
+/**
+ * Backup chat compute for lowframe-auth: only called when the primary account's
+ * Workers AI usage is exhausted. Gated by a shared secret since this account's
+ * AI quota is meant for this project, not the open internet.
+ */
+async function backupChat(request, env) {
+  const provided = request.headers.get("X-Backup-Secret") || "";
+  if (!env.BACKUP_SHARED_SECRET || provided !== env.BACKUP_SHARED_SECRET) {
+    return json({ error: "Unauthorized." }, 401);
+  }
+
+  const body = await request.json().catch(() => ({}));
+  const messages = Array.isArray(body.messages) ? body.messages : [];
+  if (!messages.length) return json({ error: "messages is required." }, 400);
+
+  const model = String(body.model || env.BACKUP_CHAT_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
+  const maxTokens = Number(body.max_tokens) || 800;
+  const temperature = Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0.3;
+
+  const result = await env.AI.run(model, { messages, max_tokens: maxTokens, temperature });
+  const answer = result?.response || result?.answer || result?.text;
+  if (!answer) return json({ error: "Workers AI did not return an answer.", detail: result }, 502);
+  return json({ answer: String(answer).trim() });
 }
 
 function visionModel(env) {

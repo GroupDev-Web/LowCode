@@ -1,0 +1,12 @@
+name = "lowframe-media-backup"
+main = "src/worker.js"
+compatibility_date = "2026-07-07"
+
+[vars]
+IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
+VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct"
+PUBLIC_BASE_URL = ""
+BACKUP_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+[ai]
+binding = "AI"

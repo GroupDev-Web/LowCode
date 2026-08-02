@@ -6,6 +6,7 @@ compatibility_date = "2026-07-07"
 GITHUB_CLIENT_ID = "Ov23liPCtr3KanEkigN5"
 SITE_URL = "https://ai.lowframe.site"
 EMAIL_FROM = "LowFrame Account <noreply@lowframe.site>"
+BACKUP_CHAT_URL = "https://lowframe-media-backup.mogan30.workers.dev/chat"
 
 [[d1_databases]]
 binding = "DB"
