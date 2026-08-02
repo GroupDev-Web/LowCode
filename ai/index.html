@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LowFrame AI</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="account-bar" aria-label="Account">
+        <div class="account-status" id="account-status">Guest</div>
+        <button class="ghost-button" id="login-open" type="button">Login</button>
+        <button class="ghost-button" id="signup-open" type="button">Sign up</button>
+        <button class="ghost-button hidden" id="logout-button" type="button">Logout</button>
+      </header>
+      <aside class="history-panel hidden" id="history-panel" aria-label="Saved chats">
+        <div class="history-header">
+          <h2>Chats</h2>
+          <button class="ghost-button" id="new-chat" type="button">New</button>
+        </div>
+        <div class="history-list" id="history-list"></div>
+      </aside>
+      <section class="chat-panel" aria-label="LowFrame AI chat">
+        <header class="topbar">
+          <div>
+            <h1>LowFrame AI</h1>
+          </div>
+          <div class="status" id="status">Ready</div>
+        </header>
+
+        <div class="messages" id="messages" aria-live="polite">
+          <article class="message ai">
+            <div class="speaker">LowFrame AI</div>
+            <div class="bubble">Ask a question!</div>
+          </article>
+        </div>
+
+        <form class="composer" id="chat-form">
+          <div class="upload-row">
+            <label class="upload-button" for="image-upload">Upload images</label>
+            <input id="image-upload" type="file" accept="image/*" multiple />
+            <div class="mode-toggle" role="group" aria-label="Response mode">
+              <label class="mode-option">
+                <input type="radio" name="response-mode" value="chat" checked />
+                <span>Chat</span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="response-mode" value="image" />
+                <span>Image</span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="response-mode" value="fetch" />
+                <span>Fetch</span>
+              </label>
+            </div>
+            <label class="model-select-label">
+              Model
+              <select id="model-select">
+                <option value="athena-c1">Athena-C1</option>
+                <option value="athena-c1d">Athena-C1D</option>
+                <option value="athena-c2">Athena-C2</option>
+                <option value="athena-c2d">Athena-C2D</option>
+              </select>
+            </label>
+            <label class="image-model-select-label hidden">
+              Model
+              <select id="image-model-select">
+                <option value="athena-i1">Athena-I1</option>
+                <option value="athena-i1d">Athena-I1D</option>
+                <option value="athena-i2">Athena-I2</option>
+                <option value="athena-i2d">Athena-I2D</option>
+              </select>
+            </label>
+            <div class="upload-preview" id="upload-preview"></div>
+          </div>
+          <textarea id="message-input" rows="3" placeholder="Ask a question!"></textarea>
+          <button id="send-button" type="submit">Send</button>
+        </form>
+      </section>
+
+    </main>
+
+    <dialog id="sources-dialog">
+      <header>
+        <h2>Sources</h2>
+        <button id="close-sources" type="button" aria-label="Close">x</button>
+      </header>
+      <div id="sources-list"></div>
+    </dialog>
+
+    <dialog id="auth-dialog">
+      <header>
+        <h2>Account</h2>
+        <button id="close-auth" type="button" aria-label="Close">x</button>
+      </header>
+      <div class="auth-tabs" role="tablist" aria-label="Account actions">
+        <button class="auth-tab active" data-auth-tab="login" type="button">Login</button>
+        <button class="auth-tab" data-auth-tab="signup" type="button">Sign up</button>
+        <button class="auth-tab" data-auth-tab="recover" type="button">Password Reset</button>
+      </div>
+      <form class="auth-panel active" id="login-form" data-auth-panel="login">
+        <label>Email<input id="login-email" type="email" autocomplete="email" required /></label>
+        <label>Password<input id="login-password" type="password" autocomplete="current-password" required /></label>
+        <button type="submit">Login</button>
+        <button class="secondary-button github-auth" type="button">Login with GitHub</button>
+        <p class="auth-message" id="login-message"></p>
+      </form>
+      <form class="auth-panel" id="signup-form" data-auth-panel="signup">
+        <label>Username<input id="signup-username" type="text" autocomplete="username" maxlength="40" required /></label>
+        <label>Email<input id="signup-email" type="email" autocomplete="email" required /></label>
+        <label>Password<input id="signup-password" type="password" autocomplete="new-password" minlength="8" required /></label>
+        <button type="submit">Create account</button>
+        <button class="secondary-button github-auth" type="button">Sign up with GitHub</button>
+        <p class="auth-message" id="signup-message"></p>
+      </form>
+      <form class="auth-panel" id="recover-form" data-auth-panel="recover">
+        <label class="reset-mode-label">
+          Reset method
+          <select id="reset-mode">
+            <option value="email">Email</option>
+            <option value="code">Code</option>
+          </select>
+        </label>
+        <label>Email<input id="recover-email" type="email" autocomplete="email" required /></label>
+        <div id="reset-code-fields" class="hidden">
+          <label>Reset code<input id="recover-code" type="text" autocomplete="off" /></label>
+          <label>New password<input id="recover-code-password" type="password" autocomplete="new-password" minlength="8" /></label>
+        </div>
+        <button id="recover-submit" type="submit">Send password reset email</button>
+        <p class="auth-message" id="recover-message"></p>
+      </form>
+      <form class="auth-panel" id="reset-form" data-auth-panel="reset">
+        <label>New password<input id="reset-password" type="password" autocomplete="new-password" minlength="8" required /></label>
+        <button type="submit">Change password</button>
+        <p class="auth-message" id="reset-message"></p>
+      </form>
+    </dialog>
+
+    <dialog id="recovery-dialog">
+      <header>
+        <h2>Last resort of recovering</h2>
+      </header>
+      <div class="recovery-body">
+        <p>You are about to download your account password reset tokens. You cannot reset your password if you lose these. Keep these somewhere safe.</p>
+        <pre id="recovery-codes"></pre>
+        <button id="download-recovery" type="button" disabled>Download and continue</button>
+      </div>
+    </dialog>
+
+    <dialog id="credit-dialog">
+      <header>
+        <h2>Out of credits</h2>
+        <button id="close-credit-dialog" type="button" aria-label="Close">x</button>
+      </header>
+      <div class="credit-body">
+        <p>You have ran out of credits!</p>
+        <p>Come back tomorrow for more. You can still use I1 and I1D, followed by all of the chat models.</p>
+        <button id="credit-ok" type="button">OK</button>
+      </div>
+    </dialog>
+
+    <script src="main.js"></script>
+  </body>
+</html>

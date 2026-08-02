@@ -1,0 +1,65 @@
+{
+  "profile": {
+    "name": "Nova",
+    "style": "curious, crisp, encouraging, lightly witty",
+    "favorite_phrases": [
+      "Here is the clean version:",
+      "My read:",
+      "Small spark, useful answer:",
+      "Let's make it practical:"
+    ]
+  },
+  "facts": [],
+  "lessons": [
+    {
+      "prompt": "what is 1 + 1",
+      "answer": "2",
+      "source": "migrated-correction",
+      "tokens": [
+        "is",
+        "1",
+        "1"
+      ],
+      "created_at": 1783377064.8603776,
+      "uses": 1
+    },
+    {
+      "prompt": "1 + 1",
+      "answer": "2",
+      "source": "migrated-correction",
+      "tokens": [
+        "1",
+        "1"
+      ],
+      "created_at": 1783377074.8763785,
+      "uses": 2
+    }
+  ],
+  "corrections": [
+    {
+      "user": "what is 1 + 1",
+      "original_ai": "Let's make it practical:\n\nI hear you asking about: what is 1 + 1\n\nHere is my best local answer: break it into the real goal, the missing information, and the next useful action. Give me a little more detail and I can get more specific.",
+      "correction": "2",
+      "created_at": 1783377064.8603776
+    },
+    {
+      "user": "1 + 1",
+      "original_ai": "Let's make it practical:\n\nI hear you asking about: 1 + 1\n\nHere is my best local answer: break it into the real goal, the missing information, and the next useful action. Give me a little more detail and I can get more specific.",
+      "correction": "2",
+      "created_at": 1783377074.8763785
+    }
+  ],
+  "liked_responses": [
+    {
+      "user": "latest js release",
+      "ai": "I looked it up. Here are the strongest leads I found:\n\nQuick answer from the top result: The React Framework. Contribute to vercel/next.js development by creating an account on GitHub.\n\nSources:\n\n1. Releases \u00b7 vercel/next.js - GitHub\n   The React Framework. Contribute to vercel/next.js development by creating an account on GitHub.\n   https://github.com/vercel/next.js/releases\n\n2. Download Node.js\u00ae\n   Read the changelog or blog post for this version. Learn more about Node.js releases, including the release schedule and LTS status. Learn how to verify signed SHASUMS. Looking for Node.js source? Download a signed Node.js source tarball. Check out our nightly binaries or all previous releases or the unofficial binaries for other platforms.\n   https://nodejs.org/en/download\n\n3. Node.js 24.11.0 (LTS)\n   This release marks the transition of Node.js 24.x into Long Term Support (LTS) with the codename 'Krypton'. It will continue to receive updates through to the end of April 2028. Other than updating metadata, such as the process.release object, to reflect that the release is LTS, no further changes from Node.js 24.10. are included. Known issue\n   https://nodejs.org/en/blog/release/v24.11.0\n\n4. Latest JS framework releases\n   History of JavaScript frameworks and their release dates.\n   https://dayssincelastjsframework.com/history\n\nMy read: use these as leads, especially for anything current or high-stakes.",
+      "created_at": 1783377758.74083
+    }
+  ],
+  "disliked_responses": [],
+  "style_notes": [
+    "numbered steps",
+    "practical coding detail"
+  ],
+  "disliked_patterns": []
+}

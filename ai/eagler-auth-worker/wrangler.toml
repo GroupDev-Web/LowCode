@@ -1,0 +1,12 @@
+name = "eagler-auth"
+main = "src/worker.js"
+compatibility_date = "2026-07-07"
+
+[vars]
+SITE_URL = "https://eagler.lowframe.site"
+EMAIL_FROM = "LowFrame Account <noreply@lowframe.site>"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lowframe-auth-db"
+database_id = "a51ac7e9-49b2-4a6e-99ea-aa032d749ebb"

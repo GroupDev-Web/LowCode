@@ -1,0 +1,366 @@
+:root {
+  --accent: #6366f1;
+  --accent-hover: #7678f5;
+  --accent-soft: rgb(99 102 241 / 0.16);
+  --accent-soft-border: rgb(99 102 241 / 0.4);
+  --line: var(--vscode-panel-border, #2b2b2b);
+  --radius: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 10px;
+  font-family: var(--vscode-font-family);
+  color: var(--vscode-foreground);
+  background: var(--vscode-sideBar-background, transparent);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.muted {
+  color: var(--vscode-descriptionForeground);
+  font-size: 12px;
+}
+
+h2 {
+  margin: 4px 0 2px;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground);
+}
+
+input,
+textarea {
+  font: inherit;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, var(--line));
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  outline: none;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--accent);
+}
+
+button {
+  font: inherit;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 12px;
+  min-height: 30px;
+}
+
+button:hover {
+  background: var(--accent-hover);
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--vscode-foreground);
+  border: 1px solid var(--line);
+  font-weight: 500;
+  font-size: 12px;
+  padding: 4px 8px;
+  min-height: 24px;
+}
+
+button.ghost.active {
+  border-color: var(--accent-soft-border);
+  background: var(--accent-soft);
+}
+
+#login-view {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.auth-github {
+  width: 100%;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+}
+
+details {
+  margin-top: 12px;
+}
+
+summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--vscode-textLink-foreground);
+}
+
+#chat-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+#chat-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+#account-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+#chat-header .toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+
+#history-panel {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vscode-descriptionForeground);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.history-empty {
+  padding: 8px 0;
+}
+
+.history-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  text-align: left;
+  background: var(--vscode-editor-background);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--vscode-foreground);
+}
+
+.history-row:hover {
+  border-color: var(--accent-soft-border);
+  background: var(--accent-soft);
+}
+
+.history-title {
+  font-weight: 600;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.history-date {
+  font-size: 11px;
+}
+
+.message {
+  display: grid;
+  gap: 4px;
+}
+
+.message .speaker {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--vscode-descriptionForeground);
+}
+
+.message.user .speaker {
+  text-align: right;
+}
+
+.message.user .bubble {
+  margin-left: auto;
+  background: var(--accent-soft);
+  border-color: var(--accent-soft-border);
+}
+
+.bubble {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 92%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  background: var(--vscode-editor-background);
+  line-height: 1.45;
+}
+
+.card {
+  border: 1px solid var(--accent-soft-border);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.card-detail {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+  background: var(--vscode-textCodeBlock-background, rgba(0, 0, 0, 0.25));
+  border-radius: 6px;
+  padding: 8px;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.card-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.option-button {
+  background: var(--vscode-button-secondaryBackground, transparent);
+  color: var(--vscode-foreground);
+  border: 1px solid var(--line);
+  font-weight: 500;
+  font-size: 12px;
+  padding: 5px 10px;
+  min-height: 26px;
+}
+
+.option-button.primary {
+  background: var(--accent);
+  color: #ffffff;
+  border: 0;
+}
+
+.card-freetext-hint {
+  margin-top: 2px;
+}
+
+.card-freetext {
+  display: flex;
+  gap: 6px;
+}
+
+.card-freetext input {
+  flex: 1;
+}
+
+#busy-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-soft-border);
+  border-top-color: var(--accent);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#composer {
+  display: flex;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+#composer-input {
+  flex: 1;
+  resize: vertical;
+}

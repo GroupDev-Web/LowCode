@@ -1,0 +1,16 @@
+name = "lowframe-auth"
+main = "src/worker.js"
+compatibility_date = "2026-07-07"
+
+[vars]
+GITHUB_CLIENT_ID = "Ov23liPCtr3KanEkigN5"
+SITE_URL = "https://ai.lowframe.site"
+EMAIL_FROM = "LowFrame Account <noreply@lowframe.site>"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lowframe-auth-db"
+database_id = "a51ac7e9-49b2-4a6e-99ea-aa032d749ebb"
+
+[ai]
+binding = "AI"

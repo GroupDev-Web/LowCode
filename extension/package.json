@@ -1,0 +1,107 @@
+{
+  "name": "lowcode-foss-coding-agent",
+  "displayName": "LowCode | FOSS Coding Agent",
+  "description": "An agentic coding assistant that detects the language you want, looks up its official docs, and codes against them — with an inline chat GUI and file/terminal actions.",
+  "version": "0.1.0",
+  "publisher": "lowframe",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onUri"
+  ],
+  "categories": [
+    "Programming Languages",
+    "Machine Learning",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "agent",
+    "coding assistant",
+    "documentation",
+    "lowframe"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "lowcode",
+          "title": "LowCode",
+          "icon": "media/activity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "lowcode": [
+        {
+          "id": "lowcode.chatView",
+          "name": "Agent",
+          "type": "webview",
+          "icon": "media/activity-icon.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "lowcode.openChat",
+        "title": "LowCode: Open Agent Panel"
+      },
+      {
+        "command": "lowcode.login",
+        "title": "LowCode: Log In"
+      },
+      {
+        "command": "lowcode.logout",
+        "title": "LowCode: Log Out"
+      },
+      {
+        "command": "lowcode.newSession",
+        "title": "LowCode: New Agent Session"
+      },
+      {
+        "command": "lowcode.togglePermissionMode",
+        "title": "LowCode: Toggle Auto-Approve Mode"
+      }
+    ],
+    "configuration": {
+      "title": "LowCode",
+      "properties": {
+        "lowcode.apiBaseUrl": {
+          "type": "string",
+          "default": "https://lowframe-auth.897mmo0216.workers.dev/",
+          "description": "Base URL of the LowFrame account/agent backend."
+        },
+        "lowcode.permissionMode": {
+          "type": "string",
+          "enum": [
+            "ask",
+            "auto"
+          ],
+          "enumDescriptions": [
+            "Ask before every file edit and terminal command.",
+            "Run file edits and terminal commands without asking (use with care)."
+          ],
+          "default": "ask",
+          "description": "Whether LowCode must ask before taking actions in your workspace."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "node esbuild.js --production",
+    "vsix": "npm run package && vsce package --no-dependencies -o lowcode-foss-coding-agent.vsix",
+    "typecheck": "tsc --noEmit -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.32.0",
+    "esbuild": "^0.21.5",
+    "typescript": "^5.5.4"
+  }
+}

@@ -1,0 +1,15 @@
+name = "lowframe-media"
+main = "src/worker.js"
+compatibility_date = "2026-07-07"
+
+[vars]
+IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
+VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct"
+PUBLIC_BASE_URL = ""
+
+[ai]
+binding = "AI"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "lowframe-images"
