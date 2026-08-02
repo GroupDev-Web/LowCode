@@ -6,3 +6,13 @@ out/
 __pycache__/
 .wrangler/
 *.pyc
+
+# Android
+android-sdk/
+build/
+.gradle/
+.cxx/
+captures/
+local.properties
+*.apk
+*.aab
